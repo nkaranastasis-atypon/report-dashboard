@@ -58,6 +58,7 @@ from dashboard_core import DB_PATH, parse_date_folder, parse_filename
 # Database
 # ---------------------------------------------------------------------------
 STATIC_DIR = Path(__file__).parent / "static"
+HEATMAP_DATE_LIMIT = 365
 
 _db_lock = threading.Lock()
 
@@ -531,7 +532,8 @@ def get_stats():
         ).fetchall()]
         dates = [dict(r) for r in conn.execute(
             "SELECT date_folder, COUNT(*) as cnt FROM reports "
-            "GROUP BY date_folder ORDER BY date_folder DESC LIMIT 60"
+            "GROUP BY date_folder ORDER BY date_folder DESC LIMIT ?",
+            (HEATMAP_DATE_LIMIT,)
         ).fetchall()]
         tickets = [dict(r) for r in conn.execute(
             """SELECT ticket, COUNT(*) as cnt,
@@ -674,7 +676,7 @@ def main():
     reports_dir_global.mkdir(parents=True, exist_ok=True)
 
     print(f"\n  Report Dashboard v2")
-    print(f"  {'─'*50}")
+    print(f"  {'-'*50}")
     print(f"  Watching : {reports_dir_global}")
     print(f"  Briefings: {briefings_dir_global}")
     print(f"  Database : {DB_PATH}")
@@ -688,7 +690,7 @@ def main():
     observer.schedule(handler, str(reports_dir_global), recursive=True)
     observer.start()
     print(f"  Watcher  : active")
-    print(f"\n  → Open http://{args.host}:{args.port}\n")
+    print(f"\n  Open http://{args.host}:{args.port}\n")
 
     try:
         uvicorn.run(app, host=args.host, port=args.port, log_level="warning")

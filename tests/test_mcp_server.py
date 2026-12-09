@@ -230,6 +230,22 @@ def test_list_reports_combines_filters_and_limits_page(dashboard):
     assert result["items"][0]["ticket"] == "SAGE-2"
 
 
+def test_stats_include_at_least_200_heatmap_dates(dashboard):
+    for index in range(201):
+        date_folder = f"day-{index:03d}"
+        dashboard["add_report"](
+            filename=f"Reply_SAGE-{index}_20261013_120000.html",
+            ticket=f"SAGE-{index}",
+            path=rf"Reports\{date_folder}\report-{index}.html",
+            date_folder=date_folder,
+        )
+
+    result = server.get_stats()
+
+    assert len(result["dates"]) == 201
+    assert result["dates"][0]["date_folder"] == "day-200"
+
+
 def test_ticket_context_and_open_items_use_per_report_status(dashboard):
     older_id = dashboard["add_report"](status="flagged")
     dashboard["add_report"](
